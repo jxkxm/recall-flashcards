@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172554">
+  <meta name="description" content="A simple private flashcard app for your phone.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Recall — Flashcards</title>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">YOUR PRIVATE FLASHCARDS</div>
+      <h1>Recall<span>.</span></h1>
+    </div>
+    <button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙</button>
+  </header>
+
+  <main>
+    <section id="homeView" class="view active">
+      <div class="welcome">
+        <div>
+          <p class="eyebrow">READY WHEN YOU ARE</p>
+          <h2>Make today count.</h2>
+          <p class="muted">A little practice, often.</p>
+        </div>
+        <div class="streak" aria-label="Cards due today">
+          <strong id="dueCount">0</strong>
+          <span>due today</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><span id="totalCards">0</span><small>Total cards</small></div>
+        <div class="stat-card"><span id="learnedCards">0</span><small>In your decks</small></div>
+        <div class="stat-card"><span id="reviewedToday">0</span><small>Reviewed today</small></div>
+      </div>
+
+      <div class="section-heading">
+        <h3>Your decks</h3>
+        <button id="addDeckBtn" class="text-btn">＋ New deck</button>
+      </div>
+      <div id="deckList" class="deck-list"></div>
+
+      <button id="startReviewBtn" class="primary-btn full">Study due cards <span>→</span></button>
+      <p class="tiny-note">Your cards are stored on this device. Export a backup regularly.</p>
+    </section>
+
+    <section id="reviewView" class="view">
+      <div class="review-top">
+        <button class="back-btn" data-go="homeView">← Home</button>
+        <span id="reviewProgress" class="muted">0 cards due</span>
+      </div>
+      <div id="reviewEmpty" class="empty-state hidden">
+        <div class="empty-icon">✓</div>
+        <h2>You're all caught up.</h2>
+        <p class="muted">There are no cards due right now.</p>
+        <button class="primary-btn full" data-go="homeView">Back to decks</button>
+      </div>
+      <div id="reviewCardArea">
+        <div class="flashcard">
+          <div class="card-meta"><span id="reviewDeckName">DECK</span><span id="cardPosition">CARD 1</span></div>
+          <div id="questionText" class="card-text">Your question</div>
+          <div id="answerArea" class="answer-area hidden">
+            <div class="answer-divider"></div>
+            <div class="answer-label">ANSWER</div>
+            <div id="answerText" class="card-answer"></div>
+          </div>
+          <button id="revealBtn" class="reveal-btn">Reveal answer</button>
+        </div>
+        <div id="ratingArea" class="rating-area hidden">
+          <p class="muted rating-prompt">How well did you remember?</p>
+          <div class="rating-buttons">
+            <button class="rating again" data-rating="again"><strong>Again</strong><small><span id="againTime">1m</span></small></button>
+            <button class="rating hard" data-rating="hard"><strong>Hard</strong><small><span id="hardTime">6m</span></small></button>
+            <button class="rating good" data-rating="good"><strong>Good</strong><small><span id="goodTime">10m</span></small></button>
+            <button class="rating easy" data-rating="easy"><strong>Easy</strong><small><span id="easyTime">4d</span></small></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="deckView" class="view">
+      <div class="review-top">
+        <button class="back-btn" data-go="homeView">← Home</button>
+        <button id="deckOptionsBtn" class="text-btn">Options</button>
+      </div>
+      <div class="deck-title-row">
+        <div><p class="eyebrow">FLASHCARD DECK</p><h2 id="deckTitle">Deck</h2><p id="deckSummary" class="muted"></p></div>
+      </div>
+      <button id="studyDeckBtn" class="primary-btn full">Study this deck →</button>
+      <div class="section-heading"><h3>Cards</h3><button id="addCardBtn" class="text-btn">＋ Add card</button></div>
+      <div id="cardList" class="card-list"></div>
+    </section>
+
+    <section id="settingsView" class="view">
+      <div class="review-top"><button class="back-btn" data-go="homeView">← Home</button></div>
+      <p class="eyebrow">YOUR DATA</p><h2>Settings & backup</h2>
+      <div class="settings-card">
+        <h3>Back up your cards</h3>
+        <p class="muted">Export all decks and review progress to a file. Keep it somewhere safe.</p>
+        <button id="exportBtn" class="primary-btn full">Export backup (JSON)</button>
+      </div>
+      <div class="settings-card">
+        <h3>Restore a backup</h3>
+        <p class="muted">Import a previous Recall backup. This replaces the data currently on this device.</p>
+        <label class="secondary-btn full file-label">Choose backup file<input id="importFile" type="file" accept="application/json"></label>
+      </div>
+      <div class="settings-card">
+        <h3>About scheduling</h3>
+        <p class="muted">This first version uses a simple spaced-repetition scheduler. Your ratings determine when each card comes back. We can upgrade the scheduling engine to FSRS in a later version.</p>
+      </div>
+      <button id="resetBtn" class="danger-btn full">Delete all app data</button>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item selected" data-nav="homeView"><span>⌂</span><small>Home</small></button>
+    <button class="nav-item" data-nav="reviewView"><span>▤</span><small>Study</small></button>
+    <button class="nav-item" data-nav="settingsView"><span>⚙</span><small>Settings</small></button>
+  </nav>
+
+  <dialog id="deckDialog">
+    <form id="deckForm" method="dialog">
+      <div class="dialog-head"><h3 id="deckDialogTitle">New deck</h3><button type="button" class="close-btn" data-close="deckDialog">×</button></div>
+      <label>Deck name<input id="deckNameInput" required maxlength="50" placeholder="e.g. Spanish vocabulary"></label>
+      <div class="dialog-actions"><button type="button" class="secondary-btn" data-close="deckDialog">Cancel</button><button class="primary-btn">Save deck</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="cardDialog">
+    <form id="cardForm" method="dialog">
+      <div class="dialog-head"><h3 id="cardDialogTitle">Add flashcard</h3><button type="button" class="close-btn" data-close="cardDialog">×</button></div>
+      <label>Front — question or prompt<textarea id="frontInput" required maxlength="500" rows="3" placeholder="e.g. Although"></textarea></label>
+      <label>Back — answer<textarea id="backInput" required maxlength="500" rows="3" placeholder="e.g. Aunque"></textarea></label>
+      <div class="dialog-actions"><button type="button" class="secondary-btn" data-close="cardDialog">Cancel</button><button class="primary-btn">Save card</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="optionsDialog">
+    <div class="dialog-head"><h3>Deck options</h3><button class="close-btn" data-close="optionsDialog">×</button></div>
+    <button id="renameDeckBtn" class="option-row">Rename deck</button>
+    <button id="deleteDeckBtn" class="option-row danger-text">Delete deck and its cards</button>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
